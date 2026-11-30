@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_aio_report_wizard_form" model="ir.ui.view">
+        <field name="name">axs.aio.report.wizard.form</field>
+        <field name="model">axs.aio.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="POS Reports">
+                <group>
+                    <group>
+                        <field name="report_type"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="config_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="session_ids" widget="many2many_tags" options="{'no_create': True}" attrs="{'invisible': [('report_type', 'in', ['sessions_open', 'sessions_closed'])]}"/>
+                        <field name="user_ids" widget="many2many_tags" options="{'no_create': True}" attrs="{'invisible': [('report_type', '!=', 'sale_summary')]}"/>
+                        <field name="order_state" attrs="{'invisible': [('report_type', '!=', 'order_summary')]}"/>
+                        <field name="group_by" attrs="{'invisible': [('report_type', '!=', 'payment_summary')]}"/>
+                        <field name="limit" attrs="{'invisible': [('report_type', '!=', 'top_sellers')]}"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print_pdf" type="object" string="Print PDF" class="btn-primary"/>
+                    <button name="action_export_xlsx" type="object" string="Export to Excel" class="btn-secondary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_aio_report_wizard" model="ir.actions.act_window">
+        <field name="name">POS Reports</field>
+        <field name="res_model">axs.aio.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_aio_reports" name="POS Reports" parent="point_of_sale.menu_point_rep"
+              action="action_aio_report_wizard" sequence="51" groups="point_of_sale.group_pos_manager"/>
+    <menuitem id="menu_aio_customer_payments" name="Customer Payments" parent="point_of_sale.menu_point_of_sale"
+              action="action_pos_customer_payments" sequence="51" groups="point_of_sale.group_pos_manager"/>
+    <menuitem id="menu_aio_transfers" name="Internal Transfers" parent="point_of_sale.menu_point_of_sale"
+              action="action_pos_transfers" sequence="52" groups="point_of_sale.group_pos_manager"/>
+</odoo>
