@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="axs_pos_all_in_one.FormDialog">
+        <div class="popup popup-axs-aio-form">
+            <div class="modal-header">
+                <h4 class="modal-title" t-esc="props.title"/>
+            </div>
+            <div class="modal-body axs-aio-form d-flex flex-column gap-3 text-start">
+                <t t-foreach="props.fields" t-as="field" t-key="field.name">
+                    <div t-if="field.type === 'checkbox'" class="form-check">
+                        <input type="checkbox" class="form-check-input" t-att-id="'axs_aio_' + field.name"
+                               t-model="state.values[field.name]"/>
+                        <label class="form-check-label" t-att-for="'axs_aio_' + field.name" t-esc="field.label"/>
+                    </div>
+                    <div t-else="">
+                        <label class="form-label fw-bold mb-1" t-att-for="'axs_aio_' + field.name">
+                            <t t-esc="field.label"/><span t-if="field.required" class="text-danger"> *</span>
+                        </label>
+                        <select t-if="field.type === 'select'" class="form-select" t-att-id="'axs_aio_' + field.name"
+                                t-att-name="field.name" t-model="state.values[field.name]">
+                            <option t-if="!field.required" value="">None</option>
+                            <t t-foreach="field.options" t-as="option" t-key="option.id">
+                                <option t-att-value="option.id" t-esc="option.name"/>
+                            </t>
+                        </select>
+                        <textarea t-elif="field.type === 'textarea'" class="form-control" rows="2"
+                                  t-att-id="'axs_aio_' + field.name" t-att-name="field.name"
+                                  t-model="state.values[field.name]"/>
+                        <input t-else="" class="form-control" t-att-id="'axs_aio_' + field.name" t-att-name="field.name"
+                               t-att-type="field.type === 'number' ? 'number' : 'text'" step="any"
+                               t-att-placeholder="field.placeholder or ''" t-model="state.values[field.name]"/>
+                    </div>
+                </t>
+                <div t-if="state.error" class="alert alert-warning mb-0">Please fill in: <t t-esc="state.error"/></div>
+            </div>
+            <div class="footer footer-flex modal-footer">
+                <div class="button confirm highlight btn btn-lg btn-primary axs-aio-form-confirm" t-on-click="() => this.confirm()">
+                    <t t-esc="props.confirmLabel or 'Save'"/>
+                </div>
+                <div class="button cancel btn btn-lg btn-secondary" t-on-click="() => this.cancel()">Cancel</div>
+            </div>
+        </div>
+    </t>
+</templates>

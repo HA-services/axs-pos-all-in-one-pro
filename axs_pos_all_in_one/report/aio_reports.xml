@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_aio" model="ir.actions.report">
+        <field name="name">POS Report</field>
+        <field name="model">axs.aio.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">axs_pos_all_in_one.report_aio</field>
+        <field name="report_file">axs_pos_all_in_one.report_aio</field>
+    </record>
+
+    <template id="report_aio">
+        <t t-call="web.html_container">
+            <t t-foreach="reports" t-as="report">
+                <t t-call="web.internal_layout">
+                    <div class="page">
+                        <h3 t-out="report['title']"/>
+                        <p class="text-muted" t-out="report['subtitle']"/>
+                        <t t-foreach="report['sections']" t-as="section">
+                            <h5 class="mt-4" t-out="section['title']"/>
+                            <table class="table table-sm" style="page-break-inside: auto;">
+                                <thead t-if="not section.get('kv')">
+                                    <tr>
+                                        <t t-foreach="section['columns']" t-as="col">
+                                            <th t-att-class="'text-end' if col['kind'] != 'text' else ''" t-out="col['label']"/>
+                                        </t>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="not section['rows']">
+                                        <td t-att-colspan="len(section['columns'])" class="text-muted">Nothing to show for this period.</td>
+                                    </tr>
+                                    <t t-foreach="section['rows']" t-as="row">
+                                        <tr t-if="section.get('kv')">
+                                            <td t-out="row[0]"/>
+                                            <td class="text-end" t-out="fmt(row[1], row[2])"/>
+                                        </tr>
+                                        <tr t-else="">
+                                            <t t-foreach="row" t-as="value">
+                                                <t t-set="kind" t-value="section['columns'][value_index]['kind']"/>
+                                                <td t-att-class="'text-end' if kind != 'text' else ''" t-out="fmt(value, kind)"/>
+                                            </t>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                                <tfoot t-if="section.get('totals') and section['rows']">
+                                    <tr class="fw-bold" style="border-top: 2px solid #333;">
+                                        <t t-foreach="section['totals']" t-as="value">
+                                            <t t-set="kind" t-value="section['columns'][value_index]['kind']"/>
+                                            <td t-att-class="'text-end' if kind != 'text' else ''" t-out="fmt(value, kind)"/>
+                                        </t>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </t>
+                        <p class="text-muted small mt-4">Amounts in <t t-out="report['currency']"/>.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

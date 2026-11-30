@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="axs_pos_all_in_one.AioButton">
+        <button class="control-button btn btn-light rounded-0 fw-bolder" t-att-class="info.cls"
+                t-att-disabled="disabled" t-on-click="() => this.click()">
+            <i t-attf-class="fa {{info.icon}} me-1"/><t t-esc="info.label"/>
+        </button>
+    </t>
+
+    <t t-name="axs_pos_all_in_one.PaymentScreenButtons" t-inherit="point_of_sale.PaymentScreenButtons" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('payment-buttons')]" position="inside">
+            <button t-if="pos.config.axs_aio_multi_currency and pos.axsAio?.currencies?.length"
+                    class="button axs-aio-currency-button btn btn-light btn-lg lh-lg w-100"
+                    t-on-click="() => this.pos.axsAioPayInCurrency(currentOrder)">
+                <i class="fa fa-globe me-2"/>Pay in Currency
+            </button>
+            <button t-if="pos.config.axs_aio_payment_ref" class="button axs-aio-reference-button btn btn-light btn-lg lh-lg w-100"
+                    t-att-class="{ 'highlight text-action': currentOrder.selected_paymentline?.axs_aio_reference }"
+                    t-on-click="() => this.pos.axsAioSetReference(currentOrder)">
+                <i class="fa fa-hashtag me-2"/>Reference
+            </button>
+        </xpath>
+    </t>
+
+    <t t-name="axs_pos_all_in_one.PaymentScreenPaymentLines" t-inherit="point_of_sale.PaymentScreenPaymentLines" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='line.selected']/div[1]" position="after">
+            <div t-if="axsAioNote(line)" class="axs-aio-line-note small text-muted px-3" t-esc="axsAioNote(line)"/>
+        </xpath>
+        <xpath expr="//div[hasclass('paymentline')][hasclass('bg-view')]" position="after">
+            <div t-if="axsAioNote(line)" class="axs-aio-line-note small text-muted px-3" t-esc="axsAioNote(line)"/>
+        </xpath>
+    </t>
+
+    <t t-name="axs_pos_all_in_one.OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('before-footer')]" position="before">
+            <div t-if="props.data.axsAioPaymentNotes?.length" class="axs-aio-receipt-payments mt-2">
+                <div t-foreach="props.data.axsAioPaymentNotes" t-as="note" t-key="note_index" t-esc="note"/>
+            </div>
+        </xpath>
+    </t>
+</templates>
