@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_aio_report_wizard,axs.aio.report.wizard manager,axs.aio.report.wizard,point_of_sale.group_pos_manager,crud,

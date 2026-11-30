@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="axs_pos_all_in_one.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='this.props.showRemainingButtons']/div" position="inside">
+            <t t-if="this.pos.axsAio?.can_edit_products" t-call="point_of_sale.controlButton"
+               icon="'add_box'" btnText.translate="New Product" btnClasses="'axs-aio-new-product-button btn-secondary '"
+               onClick="() => this.pos.axsAioEditProduct(true)"/>
+            <t t-if="this.pos.axsAio?.can_edit_products" t-call="point_of_sale.controlButton"
+               icon="'edit_square'" btnText.translate="Edit Product" btnClasses="'axs-aio-edit-product-button btn-secondary '"
+               disabled="!this.pos.getOrder()?.getSelectedOrderline()" onClick="() => this.pos.axsAioEditProduct(false)"/>
+            <t t-if="this.pos.config.axs_aio_transfer" t-call="point_of_sale.controlButton"
+               icon="'swap_horiz'" btnText.translate="Internal Transfer" btnClasses="'axs-aio-transfer-button btn-secondary '"
+               disabled="this.pos.getOrder()?.isEmpty()" onClick="() => this.pos.axsAioTransfer()"/>
+            <t t-if="this.pos.config.axs_aio_customer_payments" t-call="point_of_sale.controlButton"
+               icon="'credit_card'" btnText.translate="Customer Payment" btnClasses="'axs-aio-customer-payment-button btn-secondary '"
+               onClick="() => this.pos.axsAioCustomerPayment()"/>
+        </xpath>
+    </t>
+
+    <t t-name="axs_pos_all_in_one.PaymentScreenButtons" t-inherit="point_of_sale.PaymentScreenButtons" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('payment-buttons')]" position="inside">
+            <button t-if="this.pos.config.axs_aio_multi_currency and this.pos.axsAio?.currencies?.length"
+                    class="button axs-aio-currency-button btn btn-secondary btn-lg lh-lg w-100"
+                    t-on-click="() => this.pos.axsAioPayInCurrency(this.currentOrder)">
+                <i class="fa fa-globe me-2"/>Pay in Currency
+            </button>
+            <button t-if="this.pos.config.axs_aio_payment_ref" class="button axs-aio-reference-button btn btn-secondary btn-lg lh-lg w-100"
+                    t-att-class="{ 'highlight text-action': this.currentOrder.getSelectedPaymentline()?.axs_aio_reference }"
+                    t-on-click="() => this.pos.axsAioSetReference(this.currentOrder)">
+                <i class="fa fa-hashtag me-2"/>Reference
+            </button>
+        </xpath>
+    </t>
+
+    <t t-name="axs_pos_all_in_one.PaymentScreenPaymentLines" t-inherit="point_of_sale.PaymentScreenPaymentLines" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('paymentline')][hasclass('rounded-3')]" position="after">
+            <div t-if="this.axsAioNote(line)" class="axs-aio-line-note small text-muted px-3" t-out="this.axsAioNote(line)"/>
+        </xpath>
+    </t>
+</templates>

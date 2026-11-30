@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo 20: receipts are printed from this server template, in the point of sale and from the back end -->
+    <template id="pos_order_receipt_axs_aio" inherit_id="point_of_sale.pos_order_receipt">
+        <xpath expr="//div[@name='before-footer']" position="before">
+            <t t-set="axsaio" t-value="extra_data.get('axs_aio') or {}"/>
+            <div class="w-100 mt-2 axs-aio-payment-notes" t-if="axsaio.get('payment_notes')">
+                <div t-foreach="axsaio.get('payment_notes')" t-as="note" t-out="note"/>
+            </div>
+        </xpath>
+    </template>
+</odoo>
