@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_config_suite_form_aio" model="ir.ui.view">
+        <field name="name">pos.config.axs.aio.form</field>
+        <field name="model">pos.config</field>
+        <field name="inherit_id" ref="axs_pos_suite.view_pos_config_suite_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <h2 class="mt-4">All-in-One Pro</h2>
+                <group>
+                    <group string="Payments">
+                        <field name="axs_aio_multi_currency"/>
+                        <field name="axs_aio_currency_ids" widget="many2many_tags" options="{'no_create': True}"
+                               invisible="not axs_aio_multi_currency" required="axs_aio_multi_currency"/>
+                        <field name="axs_aio_payment_ref"/>
+                        <field name="axs_aio_ref_method_ids" widget="many2many_tags" options="{'no_create': True}"
+                               invisible="not axs_aio_payment_ref"/>
+                    </group>
+                    <group string="Customer Payments">
+                        <field name="axs_aio_customer_payments"/>
+                        <field name="axs_aio_journal_ids" widget="many2many_tags" options="{'no_create': True}"
+                               invisible="not axs_aio_customer_payments" required="axs_aio_customer_payments"/>
+                    </group>
+                    <group string="Products and Stock">
+                        <field name="axs_aio_product_ops"/>
+                        <field name="axs_aio_transfer"/>
+                        <field name="axs_aio_transfer_src_id" invisible="not axs_aio_transfer" options="{'no_create': True}"/>
+                        <field name="axs_aio_transfer_dest_id" invisible="not axs_aio_transfer" options="{'no_create': True}"/>
+                    </group>
+                    <group string="Cashier Permissions">
+                        <field name="axs_aio_permissions"/>
+                        <div colspan="2" class="text-muted" invisible="not axs_aio_permissions">
+                            Set the restrictions on each user (Point of Sale tab) or employee (Point of Sale tab).
+                            An employee linked to a user follows the user's restrictions.
+                        </div>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_users_form_aio" model="ir.ui.view">
+        <field name="name">res.users.axs.aio.form</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Point of Sale" name="axs_aio_pos" groups="point_of_sale.group_pos_manager">
+                    <group>
+                        <group string="Products">
+                            <field name="axs_aio_product_ops"/>
+                        </group>
+                        <group string="Restrictions">
+                            <field name="axs_aio_deny_payment"/>
+                            <field name="axs_aio_deny_discount"/>
+                            <field name="axs_aio_deny_price"/>
+                            <field name="axs_aio_deny_qty_decrease"/>
+                            <field name="axs_aio_deny_remove"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_employee_form_aio" model="ir.ui.view">
+        <field name="name">hr.employee.axs.aio.form</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='hr_settings']" position="after">
+                <page string="Point of Sale" name="axs_aio_pos" groups="hr.group_hr_user">
+                    <div class="text-muted mb-2" invisible="not user_id">
+                        This employee is linked to a user: the restrictions of the user apply.
+                    </div>
+                    <group string="Restrictions" invisible="user_id">
+                        <field name="axs_aio_deny_payment"/>
+                        <field name="axs_aio_deny_discount"/>
+                        <field name="axs_aio_deny_price"/>
+                        <field name="axs_aio_deny_qty_decrease"/>
+                        <field name="axs_aio_deny_remove"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_pos_order_form_aio" model="ir.ui.view">
+        <field name="name">pos.order.axs.aio.form</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_ids']//field[@name='amount']" position="after">
+                <field name="axs_aio_reference" optional="show"/>
+                <field name="axs_aio_currency_amount" optional="show" invisible="not axs_aio_currency_id"/>
+                <field name="axs_aio_currency_id" optional="show"/>
+                <field name="axs_aio_rate" optional="show" invisible="not axs_aio_currency_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_pos_customer_payments" model="ir.actions.act_window">
+        <field name="name">POS Customer Payments</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('axs_aio_config_id', '!=', False)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No customer payment from the point of sale yet</p>
+            <p>Payments recorded with the Customer Payment button of the point of sale appear here.</p>
+        </field>
+    </record>
+
+    <record id="action_pos_transfers" model="ir.actions.act_window">
+        <field name="name">POS Internal Transfers</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('axs_aio_config_id', '!=', False)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No internal transfer from the point of sale yet</p>
+            <p>Transfers created with the Internal Transfer button of the point of sale appear here.</p>
+        </field>
+    </record>
+</odoo>
